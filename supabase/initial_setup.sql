@@ -275,3 +275,25 @@ ON CONFLICT (id) DO NOTHING;
 -- eso dará error por la FK. La forma más sencilla y segura es crear el usuario
 -- desde el Dashboard y luego ejecutar la primera sentencia `update`.
 
+-- ------------------------------------------------------------------
+-- ACCIÓN: promocionar el email proporcionado a admin (idempotente)
+-- Ejecutá esto en SQL Editor para promover 'gableede@gmail.com' a admin
+-- ------------------------------------------------------------------
+DO $$
+DECLARE uid uuid;
+BEGIN
+  SELECT id INTO uid FROM auth.users WHERE email = 'gableede@gmail.com' LIMIT 1;
+  IF uid IS NULL THEN
+    RAISE NOTICE 'No existe un usuario en auth.users con email gableede@gmail.com. Crea el usuario primero en Authentication.';
+  ELSE
+    IF EXISTS (SELECT 1 FROM public.profiles WHERE id = uid) THEN
+      UPDATE public.profiles SET role = 'admin' WHERE id = uid;
+      RAISE NOTICE 'Profile actualizado a admin para %', uid;
+    ELSE
+      INSERT INTO public.profiles (id, full_name, email, role)
+      VALUES (uid, 'Administrador', 'gableede@gmail.com', 'admin');
+      RAISE NOTICE 'Profile creado y promovido a admin para %', uid;
+    END IF;
+  END IF;
+END$$;
+

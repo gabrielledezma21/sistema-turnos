@@ -110,7 +110,7 @@ create policy "Los admins gestionan las excepciones" on public.availability_exce
 -- Bookings
 create table if not exists public.bookings (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid references auth.users (id) on delete set null,
+  user_id uuid references public.profiles (id) on delete set null,
   guest_name text,
   guest_email text,
   guest_phone text,
@@ -171,7 +171,11 @@ drop policy if exists "Cualquiera puede ver horarios ocupados" on public.booking
 drop policy if exists "Cualquiera puede crear una reserva" on public.bookings;
 drop policy if exists "Los usuarios cancelan sus propios turnos" on public.bookings;
 create policy "Usuarios leen sus reservas" on public.bookings for select
-using (auth.uid() = user_id or public.is_admin());
+using (
+  auth.uid() = user_id
+  or lower(coalesce(guest_email, '')) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  or public.is_admin()
+);
 create policy "Usuarios solo cancelan sus reservas" on public.bookings for update
 using (auth.uid() = user_id)
 with check (auth.uid() = user_id and status = 'cancelled');

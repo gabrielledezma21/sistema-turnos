@@ -38,13 +38,9 @@ dorados, tipografía serif Playfair Display + Inter, y un motivo visual de
 ## 1. Crear el proyecto en Supabase
 
 1. Andá a [supabase.com](https://supabase.com) y creá un proyecto nuevo.
-2. En **SQL Editor**, pegá y ejecutá todo el contenido de `supabase/schema.sql`.
-   Esto crea las tablas `profiles`, `services` y `bookings`, sus políticas de
-   RLS, el trigger que crea un perfil automáticamente al registrarse, y carga
-   3 servicios de ejemplo.
-3. A continuación ejecutá `supabase/migrations/20260811_production_hardening.sql`.
-   Esta migración es obligatoria: cierra el acceso público a datos personales y
-   agrega las restricciones que impiden turnos superpuestos.
+2. En **SQL Editor**, pegá y ejecutá todo el contenido de `supabase/initial_setup.sql`.
+  Este archivo contiene el esquema (tablas, RLS, triggers), la migración de
+  hardening y los datos de ejemplo listos para inicializar la base.
 3. En **Project Settings → API**, copiá la `Project URL` y la `anon public key`.
 
 ## 2. Configurar el proyecto local

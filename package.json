@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "next dev",
     "test": "jest --passWithNoTests",
-    
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
@@ -19,8 +18,9 @@
     "resend": "^6.19.0"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^14.3.1",
+    "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.3",
     "@types/jest": "^29.5.14",
     "@types/node": "^20.14.9",

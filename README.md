@@ -238,48 +238,18 @@ Si querés ejecutar un test concreto con Jest:
 npx jest __tests__/PublicBookingFlow.test.tsx
 ```
 
-### Seeds — aplicar datos iniciales en una base remota
+### Seeds — ejecutar en Supabase (recomendado)
 
-Se incluyen seeds en `supabase/seeds/seed_all.sql` que insertan servicios,
-reglas de disponibilidad, perfiles y reservas de ejemplo. Hay dos formas de
-ejecutarlas:
+He consolidado esquema, migración y datos de ejemplo en un único archivo
+`supabase/initial_setup.sql`. Para inicializar una base remota (recomendado):
 
-1) Usando `psql` (requiere que tengas `psql` y `DATABASE_URL`):
+1. Abrí tu proyecto en Supabase → **SQL Editor**.
+2. Copiá y pegá el contenido de `supabase/initial_setup.sql` o subí el archivo.
+3. Ejecutá la sentencia. El archivo contiene `ON CONFLICT DO NOTHING` donde
+   aplica, por lo que puede ejecutarse varias veces sin duplicar registros.
 
-```bash
-# Bash / WSL / macOS
-export DATABASE_URL="postgres://user:pass@host:5432/dbname"
-npm run db:seed
-
-# PowerShell
-$env:DATABASE_URL = "postgres://user:pass@host:5432/dbname"
-npm run db:seed
-```
-
-2) Usando el seeder Node incluido (no requiere `psql`, usa `pg`):
-
-```bash
-# Bash
-export DATABASE_URL="postgres://user:pass@host:5432/dbname"
-export SEED_CONFIRM=true
-npm run db:seed:node
-
-# PowerShell
-$env:DATABASE_URL = "postgres://user:pass@host:5432/dbname"
-$env:SEED_CONFIRM = "true"
-npm run db:seed:node
-```
-
-Notas importantes sobre seeds:
-- El script Node **requiere** `SEED_CONFIRM=true` por seguridad para evitar
-  ejecuciones accidentales contra producción.
-- El SQL usa `ON CONFLICT DO NOTHING`, por lo que no sobreescribe filas
-  existentes, pero igual es buena práctica hacer un backup (ver abajo).
-- Antes de aplicar seeds en producción, hacé un volcado con `pg_dump`:
-
-```bash
-pg_dump "$DATABASE_URL" > backup_before_seeds.sql
-```
+Esta opción evita compartir credenciales y es la vía más rápida para aplicar
+el esquema y datos de ejemplo directamente en la base remota.
 
 ### Hacer backup (recomendado)
 
@@ -325,8 +295,7 @@ jobs:
   permita que usuarios vean reservas públicas con su email.
 - Se añadió endpoint seguro para cancelar (`/api/my-bookings/[id]`).
 - Se añadió autopoblado del formulario público desde Server Components.
-- Se añadieron seeds (`supabase/seeds/seed_all.sql`) y un seeder Node
-  (`scripts/seed.js`) que requiere confirmación.
+-- Se añadieron seeds consolidadas en `supabase/initial_setup.sql`.
 - Se agregó test-suite con Jest + Testing Library para los componentes y
   endpoints principales.
 

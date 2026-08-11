@@ -252,3 +252,26 @@ VALUES
 ON CONFLICT (id) DO NOTHING;
 
 -- End initial setup
+
+-- ------------------------------------------------------------------
+-- OPCIONAL: Crear/Promover un usuario admin
+-- ------------------------------------------------------------------
+-- Recomendado: crear el usuario desde Supabase Dashboard (Authentication → Users)
+-- o permitir que el usuario se registre desde la app. El trigger
+-- `handle_new_user` crea automáticamente una fila en `public.profiles`.
+--
+-- 1) Si el usuario ya existe y su `profile` fue creado automáticamente,
+--    executá (reemplazando el email):
+--
+--    update public.profiles set role = 'admin' where email = 'admin@example.com';
+--
+-- 2) Si necesitás crear la fila `profiles` manualmente (solo SI ya existe
+--    la entrada correspondiente en `auth.users` con el mismo UUID):
+--
+--    insert into public.profiles (id, full_name, email, role)
+--    values ('<AUTH_USER_UUID>', 'Administrador', 'admin@example.com', 'admin');
+--
+-- Nota: No insertar un `profile` apuntando a un `auth.users.id` inexistente;
+-- eso dará error por la FK. La forma más sencilla y segura es crear el usuario
+-- desde el Dashboard y luego ejecutar la primera sentencia `update`.
+

@@ -10,6 +10,9 @@ function clientName(b: Booking) {
 function clientEmail(b: Booking) {
   return b.guest_email ?? b.profiles?.email ?? "";
 }
+function clientPhone(b: Booking) {
+  return b.guest_phone ?? "";
+}
 
 const STATUS_BADGE: Record<BookingStatus, string> = {
   pending: "border-gold/40 bg-gold/10 text-gold",
@@ -46,8 +49,10 @@ export default function BookingsManager({ initialBookings }: { initialBookings: 
           !q ||
           clientName(b).toLowerCase().includes(q) ||
           clientEmail(b).toLowerCase().includes(q) ||
+              clientPhone(b).toLowerCase().includes(q) ||
           b.booking_date.includes(q) ||
-          (b.services?.name ?? "").toLowerCase().includes(q)
+              (b.services?.name ?? "").toLowerCase().includes(q) ||
+              (b.notes ?? "").toLowerCase().includes(q)
       )
       .sort(
         (a, b) =>
@@ -117,6 +122,7 @@ export default function BookingsManager({ initialBookings }: { initialBookings: 
                 <th className="px-5 py-3 font-normal">Fecha</th>
                 <th className="px-5 py-3 font-normal">Hora</th>
                 <th className="px-5 py-3 font-normal">Cliente</th>
+                <th className="px-5 py-3 font-normal">Contacto</th>
                 <th className="px-5 py-3 font-normal">Servicio</th>
                 <th className="px-5 py-3 font-normal">Estado</th>
                 <th className="px-5 py-3 font-normal"></th>
@@ -142,6 +148,10 @@ export default function BookingsManager({ initialBookings }: { initialBookings: 
                   <td className="px-5 py-3">
                     <p className="text-text">{clientName(b)}</p>
                     <p className="text-xs text-muted">{clientEmail(b)}</p>
+                  </td>
+                  <td className="px-5 py-3 text-muted">
+                    <p>{clientPhone(b) || "—"}</p>
+                    {b.notes && <p className="mt-1 max-w-[260px] text-xs italic text-muted">{b.notes}</p>}
                   </td>
                   <td className="px-5 py-3 text-muted">{b.services?.name ?? "—"}</td>
                   <td className="px-5 py-3">

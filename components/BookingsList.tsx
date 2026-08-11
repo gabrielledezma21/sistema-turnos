@@ -87,6 +87,8 @@ export default function BookingsList({ initialBookings }: { initialBookings: Boo
                     <p className="font-body font-medium text-text">{b.services?.name ?? "Servicio"}</p>
                     <p className="text-sm text-muted capitalize">{formatDate(b.booking_date)}</p>
                     <p className="text-sm text-goldSoft">{b.start_time.slice(0, 5)} hs</p>
+                    {b.guest_phone && <p className="text-xs text-muted">Teléfono: {b.guest_phone}</p>}
+                    {b.notes && <p className="mt-1 max-w-md text-xs italic text-muted">{b.notes}</p>}
                     {/* Status badge */}
                     <span className={`mt-2 inline-block rounded-full border px-2.5 py-0.5 text-xs ${sc.style}`}>
                       {sc.label}

@@ -188,10 +188,10 @@ export default function PublicBookingFlow({
                   </div>
                   {s.description && <p className="mt-1 text-xs text-muted">{s.description}</p>}
                   <div className="mt-4 flex items-center justify-between text-xs">
-                    <span className="text-muted">{s.duration_minutes} min</span>
+                    <span className="text-muted">Duración: {s.duration_minutes} min</span>
                     {s.price != null && (
                       <span className="font-display text-sm text-goldSoft">
-                        ${s.price.toLocaleString("es-AR")}
+                        Precio: ${s.price.toLocaleString("es-AR")}
                       </span>
                     )}
                   </div>

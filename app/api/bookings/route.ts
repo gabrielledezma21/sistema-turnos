@@ -59,6 +59,16 @@ export async function POST(request: Request) {
   }).select("id,manage_token").single();
   if (error) return NextResponse.json({ error: error.code === "23P01" || error.code === "23505" ? "Ese horario acaba de ocuparse" : "No se pudo crear la reserva" }, { status: error.code === "23P01" || error.code === "23505" ? 409 : 500 });
   const base = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
-  await sendBookingNotice({ to: email, name, service: service.name, date, time, status: "pending", manageUrl: `${base}/reserva/${data.manage_token}` }).catch(() => undefined);
+  await sendBookingNotice({
+    to: email,
+    name,
+    service: service.name,
+    date,
+    time,
+    status: "pending",
+    phone: phone || null,
+    notes: notes || null,
+    manageUrl: `${base}/reserva/${data.manage_token}`,
+  }).catch(() => undefined);
   return NextResponse.json({ id: data.id, token: data.manage_token }, { status: 201 });
 }

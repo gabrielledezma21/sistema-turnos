@@ -183,10 +183,10 @@ export default function WeeklyAgenda({ initialBookings }: { initialBookings: Boo
                   </span>
                 </div>
                 <p className="mt-1 font-display text-xl text-text">{clientName(b)}</p>
-                <p className="text-sm text-muted">
-                  {b.guest_email ?? b.profiles?.email}
-                  {b.guest_phone ? ` · ${b.guest_phone}` : ""}
-                </p>
+                <div className="mt-1 text-sm text-muted">
+                  <p>Email: {b.guest_email ?? b.profiles?.email}</p>
+                  <p>Teléfono: {b.guest_phone || "—"}</p>
+                </div>
                 <p className="mt-2 text-sm text-goldSoft">
                   {b.services?.name} · {b.start_time.slice(0, 5)} – {b.end_time.slice(0, 5)}
                 </p>
@@ -197,6 +197,7 @@ export default function WeeklyAgenda({ initialBookings }: { initialBookings: Boo
                 </p>
                 {b.notes && (
                   <p className="mt-2 rounded-lg bg-surface2 px-3 py-2 text-xs italic text-muted">
+                    Comentarios: 
                     "{b.notes}"
                   </p>
                 )}

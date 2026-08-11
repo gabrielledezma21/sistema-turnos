@@ -202,3 +202,132 @@ La pantalla de éxito muestra el detalle del turno y un código de referencia.
 [cliente reserva] → pending → [admin confirma] → confirmed
                             → [admin cancela]  → cancelled
 ```
+
+## Desarrollo, tests y seeds (rápido)
+
+Estas instrucciones cubren cómo ejecutar la app localmente, correr la suite de
+tests y aplicar las seeds en una base de datos remota de forma segura.
+
+- Instalar dependencias:
+
+```bash
+npm install
+```
+
+- Ejecutar en desarrollo:
+
+```bash
+npm run dev
+```
+
+- Compilar para producción (verifica TypeScript y Next.js build):
+
+```bash
+npm run build
+```
+
+- Ejecutar tests unitarios:
+
+```bash
+npm test
+```
+
+Si querés ejecutar un test concreto con Jest:
+
+```bash
+npx jest __tests__/PublicBookingFlow.test.tsx
+```
+
+### Seeds — aplicar datos iniciales en una base remota
+
+Se incluyen seeds en `supabase/seeds/seed_all.sql` que insertan servicios,
+reglas de disponibilidad, perfiles y reservas de ejemplo. Hay dos formas de
+ejecutarlas:
+
+1) Usando `psql` (requiere que tengas `psql` y `DATABASE_URL`):
+
+```bash
+# Bash / WSL / macOS
+export DATABASE_URL="postgres://user:pass@host:5432/dbname"
+npm run db:seed
+
+# PowerShell
+$env:DATABASE_URL = "postgres://user:pass@host:5432/dbname"
+npm run db:seed
+```
+
+2) Usando el seeder Node incluido (no requiere `psql`, usa `pg`):
+
+```bash
+# Bash
+export DATABASE_URL="postgres://user:pass@host:5432/dbname"
+export SEED_CONFIRM=true
+npm run db:seed:node
+
+# PowerShell
+$env:DATABASE_URL = "postgres://user:pass@host:5432/dbname"
+$env:SEED_CONFIRM = "true"
+npm run db:seed:node
+```
+
+Notas importantes sobre seeds:
+- El script Node **requiere** `SEED_CONFIRM=true` por seguridad para evitar
+  ejecuciones accidentales contra producción.
+- El SQL usa `ON CONFLICT DO NOTHING`, por lo que no sobreescribe filas
+  existentes, pero igual es buena práctica hacer un backup (ver abajo).
+- Antes de aplicar seeds en producción, hacé un volcado con `pg_dump`:
+
+```bash
+pg_dump "$DATABASE_URL" > backup_before_seeds.sql
+```
+
+### Hacer backup (recomendado)
+
+Usá `pg_dump` para exportar la base antes de ejecutar migraciones o seeds:
+
+```bash
+pg_dump "$DATABASE_URL" > backup-$(date +%Y%m%d-%H%M).sql
+```
+
+### Seguridad y variables de entorno
+
+- `SUPABASE_SERVICE_ROLE_KEY` es una clave con privilegios elevados: **nunca
+  ponerla en variables públicas** (no prefijarla con `NEXT_PUBLIC_`). Debe
+  residir únicamente en el entorno de servidor (Vercel Secrets, env vars
+  del host). El código ya usa `createAdminClient()` solo en componentes de
+  servidor y route handlers.
+- `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` sí son para el
+  cliente y deben estar en `.env` o en la configuración de despliegue.
+
+### Integración continua (sugerencia mínima)
+
+Agregar un workflow que ejecute `npm ci`, `npm test` y `npm run build` en
+cada push/PR es recomendable. Ejemplo simple (GitHub Actions):
+
+```yaml
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+```
+
+### Qué cambié en esta rama / commit
+
+- Se corrigió la visibilidad de reservas para que `guest_email` también
+  permita que usuarios vean reservas públicas con su email.
+- Se añadió endpoint seguro para cancelar (`/api/my-bookings/[id]`).
+- Se añadió autopoblado del formulario público desde Server Components.
+- Se añadieron seeds (`supabase/seeds/seed_all.sql`) y un seeder Node
+  (`scripts/seed.js`) que requiere confirmación.
+- Se agregó test-suite con Jest + Testing Library para los componentes y
+  endpoints principales.
+
+Si querés, agrego el workflow de CI al repo o preparo una rama para deploy.

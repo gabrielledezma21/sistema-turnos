@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: #0b0b0f;
+  color: #f2f0eb;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(201, 166, 107, 0.12), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(201, 166, 107, 0.06), transparent);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(201, 166, 107, 0.35);
+  color: #f2f0eb;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid #c9a66b;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Perforated divider used on the "boarding pass" style booking card */
+.perforation {
+  position: relative;
+}
+.perforation::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0b0b0f;
+  border: 1px solid #2a2a33;
+}
+.perforation::after {
+  content: "";
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0b0b0f;
+  border: 1px solid #2a2a33;
+}
+
+.dash-divider {
+  background-image: linear-gradient(to bottom, #2a2a33 60%, transparent 40%);
+  background-size: 2px 12px;
+  background-repeat: repeat-y;
+  width: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

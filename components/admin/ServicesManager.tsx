@@ -1,0 +1,12 @@
+"use client";
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import type { Service } from "@/lib/types";
+
+export default function ServicesManager({ initialServices }: { initialServices: Service[] }) {
+  const db = createClient(); const [items,setItems]=useState(initialServices); const [error,setError]=useState("");
+  const blank = { name:"", description:"", duration_minutes:30, price:0, active:true }; const [form,setForm]=useState(blank);
+  async function add(e: React.FormEvent) { e.preventDefault(); setError(""); const {data,error}=await db.from("services").insert(form).select().single(); if(error)return setError("No se pudo crear el servicio"); setItems([...items,data]); setForm(blank); }
+  async function toggle(s: Service) { const {error}=await db.from("services").update({active:!s.active}).eq("id",s.id); if(!error)setItems(items.map(x=>x.id===s.id?{...x,active:!x.active}:x)); }
+  return <div className="grid gap-5 lg:grid-cols-2"><form onSubmit={add} className="space-y-3 rounded-2xl border border-border bg-surface p-5"><input required placeholder="Nombre" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="w-full rounded-lg border border-border bg-surface2 p-3 text-text"/><textarea placeholder="Descripción" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} className="w-full rounded-lg border border-border bg-surface2 p-3 text-text"/><div className="grid grid-cols-2 gap-3"><input type="number" min="5" step="5" value={form.duration_minutes} onChange={e=>setForm({...form,duration_minutes:+e.target.value})} className="rounded-lg border border-border bg-surface2 p-3 text-text"/><input type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:+e.target.value})} className="rounded-lg border border-border bg-surface2 p-3 text-text"/></div><button className="rounded-full bg-gold-gradient px-6 py-2.5 text-bg">Crear servicio</button>{error&&<p className="text-danger">{error}</p>}</form><div className="space-y-2">{items.map(s=><div key={s.id} className="flex items-center justify-between rounded-xl border border-border bg-surface p-4"><div><p className="text-text">{s.name}</p><p className="text-xs text-muted">{s.duration_minutes} min · ${(s.price??0).toLocaleString("es-AR")}</p></div><button onClick={()=>toggle(s)} className={s.active?"text-success":"text-muted"}>{s.active?"Activo":"Inactivo"}</button></div>)}</div></div>;
+}
